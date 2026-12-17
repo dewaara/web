@@ -487,18 +487,17 @@ document.getElementById("yearlyBtn")?.addEventListener("click", () => {
 });
 }
  // for upcoming features 
-  document.querySelectorAll('.upcoming-modern-header').forEach((header) => {
-  header.addEventListener('click', () => {
-    if (window.innerWidth <= 640) {
-      header.closest('.upcoming-modern').classList.toggle('is-open');
-    }
-  });
-});
-// Guarantee Bar Auto-Slide (chips clone karein taaki gap-free loop chale)
-  const gGrid = document.querySelector(".guarantee-modern-grid");
-  if (gGrid && window.innerWidth <= 640 && !gGrid.dataset.cloned) {
-    gGrid.innerHTML += gGrid.innerHTML;
-    gGrid.dataset.cloned = "true";
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.innerWidth <= 640) {
+    document
+      .querySelectorAll(".guarantee-modern-grid, .upcoming-modern-grid")
+      .forEach((grid) => {
+        if (!grid.dataset.cloned) {
+          grid.innerHTML += grid.innerHTML;
+          grid.dataset.cloned = "true";
+        }
+      });
   }
+});
 // ending point
 });
