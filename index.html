@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>SalonApp - Barber Appointment Booking App</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/font-awesome.css"> 
+</head>
+
+<!-- model cardss -->
+<div id="certificateModel" class="certificate-model">
+  <div class="certificate-model-content">
+    <div class="model-header">
+      <h3 id="pdfTitle" class="pdf-doc-title">Document Title</h3>
+      <div class="header-action">
+        <a 
+        id="downloadPdf"
+        class="download-btn"
+        href="#"
+        download>
+        <i class="fa fa-download"></i>
+          Download File
+        </a>
+
+      </div>
+      <span class="close-model" onclick="closeCertificate()">
+        &times;
+      </span>
+    </div>
+
+    <!-- <embed
+    id="pdfViewer"
+    type="application/pdf"
+    width="100%"
+    height="700px"> -->
+
+    <div class="pdf-viewport" id="pdfViewport">
+      <div class="pdf-canvas-wrapper" id="pdfCanvasWrapper">
+        <iframe id="pdfViewer" src="" frameborder="0"></iframe>
+      </div>
+      <div class="pdf-floating-controls">
+        <button type="button" onclick="zoomIn()" title="Zoom In"><i class="fas fa-plus"></i></button>
+        <button type="button" onclick="zoomOut()" title="Zoom Out"><i class="fas fa-minus"></i></button>
+        <button type="button" onclick="toggleFullscreen()" title="Fullscreen"><i class="fas fa-expand"></i></button>
+      </div>
+
+    </div>
+
+
+
+    </div>
+</div>
+  
+<script>
+  let currentZoom = 1;
+function openCertificate(file,title){
+    document.getElementById("certificateModel").classList.add("show");
+    document.getElementById("pdfTitle").innerHTML=title;
+    document.getElementById("pdfViewer").src=file + "#toolbar=0&navpannes=0&scrollbar=1";
+    document.getElementById("downloadPdf").href=file;
+    document.getElementById("pdfTitleinnerText") = title;
+
+    currentZoom = 1;
+    applyZoom();
+  }
+ function closeCertificate(){
+    document.getElementById("certificateModel").classList.remove("show");
+    document.getElementById("pdfViewer").src="";
+  }
+
+  function zoomIn() {
+    if (currentZoom < 2.0){
+        currentZoom += 0.15;
+        applyZoom();
+    }
+  }
+
+  function zoomOut() {
+    if (currentZoom > 0.6){
+        currentZoom -= 0.15;
+        applyZoom();
+    }
+  }
+
+  function applyZoom() {
+    const wrapper = document.getElementById("pdfCanvasWrapper");
+    wrapper.style.transform = `scale(${currentZoom})`;
+  }
+
+  function toggleFullscreen(){
+    const elem = document.getElementById("pdfViewport");
+    if (!document.fullscreenElement){
+        if(elem.requestFullscreen){
+            elem.requestFullscreen();
+        }
+    } else {
+        if(document.exitFullscreen){
+            document.exitFullscreen();
+        }
+    }
+  }
+
+  window.onclick = function(event){
+    var modal = this.document.getElementById("certificateModel");
+    if(event.target == modal){
+        closeCertificate();
+    }
+  };
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+        closeCertificate();
+    }
+  });
+
+ 
+
+</script>
+
+<body>
+
+<!-- Sticky Glassmorphism Header -->
+<header class="glass-effect">
+  <div class="logo">
+    <img src="img/logo_image.png" class="logo-img" alt="SalonApp">
+    <span class="logo-text">SalonApp</span>
+  </div>
+
+  <nav id="desktopNav" aria-label="Desktop Navigation">
+    <a href="#home" class="active">Home</a>
+    <a href="#about">About</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#salons">Salons</a>
+    <a href="#testimonials">Testimonials</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="header-right">
+    <button class="btn-admin">
+      <i class="fas fa-lock"></i>
+      <span>Admin Login</span>
+    </button>
+
+    <div class="lang-selector">
+      <i class="fas fa-globe"></i>
+      <span>EN</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+
+    <div class="theme-toggle" id="themeToggle">
+      <i class="fas fa-sun active"></i>
+      <i class="fas fa-moon"></i>
+    </div>
+
+    <button class="btn-primary header-download">
+      <i class="fas fa-download"></i>
+      <span>Download App</span>
+    </button>
+
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Navigation Menu" aria-controls="navMenu" aria-expanded="false">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <nav id="navMenu" aria-label="Tablet and Mobile Navigation">
+    <div class="drawer-header">
+      <h3>Menu</h3>
+      <button id="closeMenu" class="close-menu" aria-label="Close Navigation Menu">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <a href="#home" class="active"><i class="fas fa-home"></i><span>Home</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#about"><i class="fas fa-user"></i><span>About</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#features"><i class="fas fa-star"></i><span>Features</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#pricing"><i class="fas fa-tag"></i><span>Pricing</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#salons"><i class="fas fa-store"></i><span>Salons</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#testimonials"><i class="fas fa-comment"></i><span>Testimonials</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#contact"><i class="fas fa-phone"></i><span>Contact</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <hr>
+    <a href="#download" class="mobile-only"><i class="fas fa-download"></i><span>Download App</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+    <a href="#register" class="mobile-only"><i class="fas fa-store"></i><span>Register Your Salon</span><i class="fas fa-chevron-right menu-arrow"></i></a>
+  </nav>
+</header>
+
+<!-- Drawer Overlay -->
+<div id="menuOverlay" class="menu-overlay"></div>
+
+<!-- Main Hero Section -->
+<main id="home" class="hero-container">
+  <!-- Left Hero Content -->
+  <div class="hero-left">
+    <div class="badge">
+      <i class="fas fa-star"></i> India's Most Trusted Salon Booking App
+    </div>
+    <h1 class="hero-title">
+      « Barber Appointment<br>
+      <span class="highlight">Booking App »</span>
+    </h1>
+    <p class="hero-description">
+      SalonApp connects customers and barbers on a single platform. Customers can book salon appointments by selecting their preferred barber and available time slots. Barbers can manage bookings, schedule appointments, and provide services efficiently.
+    </p>
+
+    <!-- Primary Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn-purple-lg">
+        <i class="fas fa-download"></i>
+        <div>
+          <strong>Download App</strong>
+          <span>Available on Android & iOS</span>
+        </div>
+      </button>
+
+      <button class="btn-outline-lg">
+        <i class="fas fa-store"></i>
+        <div>
+          <strong>Register Your Salon</strong>
+          <span>Grow Your Business</span>
+        </div>
+      </button>
+
+      <!-- Watch Demo Pointer -->
+      <div class="watch-demo">
+        <span class="handwritten-text">Watch Demo</span>
+        <div class="arrow-svg">
+          <svg width="40" height="30" viewBox="0 0 50 40">
+            <path d="M 10,5 Q 35,10 25,30" fill="none" stroke="var(--purple-brand)" stroke-width="2" marker-end="url(#arrowhead)"/>
+            <defs>
+              <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <polygon points="0 0, 6 3, 0 6" fill="var(--purple-brand)" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <button class="btn-play" type="button" id="playDemoBtn" aria-label="Play video">
+          <i class="fas fa-play"></i>
+        </button>
+
+        <div id="videoModal" class="video-modal" aria-hidden="true">
+          <div class="video-modal-content" role="dialog" aria-modal="true" aria-label="Demo video">
+            <button class="video-close" id="closeVideoBtn" aria-label="Close video">
+              &times;
+            </button>
+            <video id="demoVideo" controls playsinline preload="metadata">
+              <source src="pdf/video.mp4" type="video/mp4">Your browser does not support video.
+            </video>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Store Badges & QR Code Image -->
+    <div class="download-section">
+      <div class="store-buttons">
+        <a href="#" class="store-badge">
+          <img src="img/google-play.png" alt="Get it on Google Play">
+        </a>
+      </div>
+      <div class="qr-code-box">
+        <div class="qr-code-img-wrapper">
+          <img src="img/qr.png" alt="QR Code" class="qr-img">
+        </div>
+        <p>Scan QR Code<br>to Download App</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Hero Content -->
+  <div class="hero-right">
+    <div class="mobile-wrapper">
+      <img src="img/mobile.png" alt="SalonApp Mobile Screenshot" class="mobile-img">
+      <div class="orbit-ring">
+        <div class="orbit-dot"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Floating Sticky Action Icons -->
+<aside class="right-floating-menu">
+  <div class="float-group">
+    <button class="float-btn demo" id="floatPlayDemoBtn" title="Watch Demo">
+      <i class="fas fa-play"></i>
+    </button>
+  </div>
+  <div class="float-group">
+    <a href="https://wa.me/" target="_blank" class="float-btn whatsapp" title="WhatsApp">
+      <i class="fas fa-comment"></i>
+    </a>
+  </div>
+  <div class="float-group">
+    <a href="mailto:support@salonapp.com" class="float-btn email" title="Email Us">
+      <i class="fas fa-envelope"></i>
+    </a>
+  </div>
+</aside>
+
+<!-- Bottom Stats Dashboard Bar -->
+<section class="stats-bar">
+  <div class="stat-item rating-item">
+    <div class="avatars">
+      <img src="img/1.jpg" alt="User 1">
+      <img src="img/2.jpg" alt="User 2">
+      <img src="img/3.jpg" alt="User 3">
+    </div>
+    <div class="rating-details">
+      <div class="stars">★★★★★ <strong>4.9/5</strong></div>
+      <span>25K+ Customers</span>
+    </div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon purple-bg"><i class="fas fa-store"></i></div>
+    <div>
+      <h3>5000+</h3>
+      <p>Partner Salons</p>
+    </div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="notch-space">
+    <div class="scroll-notch">
+      <div class="scroll-down-wrapper">
+        <div class="scroll-circle"><i class="fas fa-arrow-down"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon pink-bg"><i class="fa fa-calendar-check"></i></div>
+    <div>
+      <h3>10L+</h3>
+      <p>Bookings</p>
+    </div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon green-bg"><i class="fas fa-city"></i></div>
+    <div>
+      <h3>10+</h3>
+      <p>Cities</p>
+    </div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-icon blue-bg"><i class="fas fa-download"></i></div>
+    <div>
+      <h3>100K+</h3>
+      <p>Downloads</p>
+    </div>
+  </div>
+</section>
+
+<!-- end -->
+ <!-- ==========================================
+CERTIFICATES & DOCUMENTS SECTION  
+========================================== -->
+<section id="certificates" class="cert-section">
+  <div class="cert-container">
+
+    <div class="cert-header">
+        <h2 class="cert-title">Certificates <span class="highlight">& </span>Documents</h2>
+        <p class="cert-description">
+          Explore SalonApp official achievements, certifications, and project documents that showcase our innovation, technical excellence, and commitment to delivering a secure, reliable, and user-friendly salon booking platform.
+        </p>
+      </div>
+
+    <div class="cert-main-grid">
+      <div class="cert-featured-left">
+      <div class="featured-doc-frame">
+        <div class="featured-badge-label">
+          <span class="badge-glow-dot"></span>
+          <i class="fas fa-award"></i>
+          <span>Official Certified</span>
+        </div>
+        <img id="featuredMainImg" src="img/copyright-cert.png" alt="Copyright Certificate" class="featured-doc-img">
+      </div>
+    </div>
+  
+    <!-- <div class="cert-content-right"> -->
+      
+
+      <!-- 2x2 Grid for PDF Cards -->
+      <div class="doc-cards-grid">
+        
+        <!-- Card 1 -->
+        <div class="doc-card">
+          <div class="doc-thumb-wrapper">
+            <span class="pdf-tag">PDF</span>
+            <img src="img/licence2.gif" alt="Play Store License Certificate">
+            <div class="doc-overlay">
+              <button class="view-doc-btn" onclick="openCertificate('pdf/licence_file.pdf','Play Store License Certificate')">
+                <i class="fas fa-eye"></i>
+                <span>View</span>
+              </button>
+            </div>
+          </div>
+          <div class="doc-info">
+            <h4>Play Store License</h4>
+            <p>1 Page</p>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="doc-card">
+          <div class="doc-thumb-wrapper">
+            <span class="pdf-tag">PDF</span>
+            <img src="img/download_tamplate1.gif" alt="App Download Poster">
+            <div class="doc-overlay">
+              <button class="view-doc-btn" type="button" onclick="openCertificate('pdf/sa_poster.pdf','App Download Poster')">
+                <i class="fas fa-eye"></i>
+                <span>View</span>
+              </button>
+            </div>
+          </div>
+          <div class="doc-info">
+            <h4>App Download Poster</h4>
+            <p>1 Page</p>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="doc-card" >
+          <div class="doc-thumb-wrapper">
+            <span class="pdf-tag">PDF</span>
+            <img src="img/user_manual1.gif" alt="App Working Concept">
+            <div class="doc-overlay">
+              <button class="view-doc-btn" type="button" onclick="openCertificate('pdf/app_concept.pdf','User Manual')">
+                <i class="fas fa-eye"></i>
+                <span>View</span>
+              </button>
+            </div>
+          </div>
+          <div class="doc-info">
+            <h4>App Working Concept</h4>
+            <p>18 Pages</p>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="doc-card">
+          <div class="doc-thumb-wrapper">
+            <span class="pdf-tag">PDF</span>
+            <img src="img/privacy1.gif" alt="Project Report">
+            <div class="doc-overlay">
+              <button class="view-doc-btn" type="button" onclick="openCertificate('pdf/privacy_policy.pdf','Privacy & Policy')">
+                <i class="fas fa-eye"></i>
+                <span>View</span>
+              </button>
+            </div>
+          </div>
+          <div class="doc-info">
+            <h4>Privacy & Policy</h4>
+            <p>35 Pages</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Features Banner (Hero section ke style ke anusar constructed) -->
+      <div class="upcoming-modern" aria-label="Upcoming Features">
+  <div class="upcoming-modern-header">
+    <span class="upcoming-eyebrow">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Coming Soon
+    </span>
+  </div>
+
+  <div class="upcoming-modern-grid">
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-purple"><i class="fas fa-brain"></i></div>
+      <div class="u-tile-text">
+        <h4>AI Hairstyle Suggestions</h4>
+        <p>Smart face-fit looks</p>
+      </div>
+    </div>
+
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-pink"><i class="fas fa-video"></i></div>
+      <div class="u-tile-text">
+        <h4>Video Consultation</h4>
+        <p>Chat before booking</p>
+      </div>
+    </div>
+
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-green"><i class="fas fa-gift"></i></div>
+      <div class="u-tile-text">
+        <h4>Loyalty Rewards</h4>
+        <p>Points on every visit</p>
+      </div>
+    </div>
+
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-blue"><i class="fas fa-stopwatch"></i></div>
+      <div class="u-tile-text">
+        <h4>Smart Watch Notification</h4>
+        <p>Live wrist reminders</p>
+      </div>
+    </div>
+
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-purple"><i class="fas fa-shopping-cart"></i></div>
+      <div class="u-tile-text">
+        <h4>Salon Product Marketplace</h4>
+        <p>Shop pro care items</p>
+      </div>
+    </div>
+
+    <div class="upcoming-tile">
+      <div class="u-tile-icon is-pink"><i class="fas fa-globe"></i></div>
+      <div class="u-tile-text">
+        <h4>Multiple Language Support</h4>
+        <p>Use in your language</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<section id="pricing" class="pricing-section pricing-tablet-split">
+  <div class="pricing-header">
+    <h2>Flexible Pricing for Every Salon</h2>
+    <p>Simple, transparent plans designed to scale effortlessly with your salon business.</p>
+
+    <div class="billing-toggle-container">
+      <div class="toggle-switch">
+        <button type="button" class="toggle-btn active" id="monthlyBtn">Monthly</button>
+        <button type="button" class="toggle-btn" id="yearlyBtn">
+          Yearly <span class="save-badge">Save 20%</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- Card 1: Starter -->
+    <div class="pricing-card side-card">
+      <div class="card-left-panel">
+        <div class="card-header-row">
+          <div class="card-top-icon">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+          <div class="card-title-group">
+            <div class="card-plan-name">Starter</div>
+            <p class="card-subtext">Best for New Salons</p>
+          </div>
+          <div class="card-price-right">
+            <span class="currency">₹</span><span class="amount" id="starterPrice">99</span><span class="duration">/mo</span>
+          </div>
+        </div>
+
+        <div class="coupon-box" data-monthly-label="Welcome Code" data-monthly-code="START99" data-yearly-label="20% OFF Code" data-yearly-code="STARTER20">
+  <span class="coupon-label"><i class="fa-solid fa-ticket"></i> <span class="coupon-text">Welcome Code</span></span>
+  <code class="coupon-code">START99</code>
+  <button type="button" class="coupon-copy-btn" aria-label="Copy coupon code">
+    <i class="fa-regular fa-copy"></i> <span>Copy</span>
+  </button>
+</div>
+
+        <button type="button" class="plan-btn outline-btn">Get Started</button>
+      </div>
+
+      <div class="card-divider"></div>
+
+      <ul class="feature-list">
+        <li><i class="fa-solid fa-check"></i><span>1 Salon Branch</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Unlimited Customers</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Online Booking</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Service Management</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Staff Management (2)</span></li>
+        <li><i class="fa-solid fa-check"></i><span>OTP Secure Access</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Customer Reviews</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Basic Dashboard</span></li>
+        <li><i class="fa-solid fa-check"></i><span>₹5 Fee / Booking</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Cloud Backup</span></li>
+      </ul>
+    </div>
+
+    <!-- Card 2: Professional -->
+    <div class="pricing-card featured-card">
+      <div class="most-popular-badge">
+        <i class="fa-solid fa-star"></i> MOST POPULAR
+      </div>
+
+      <div class="card-left-panel">
+        <div class="card-header-row">
+          <div class="card-top-icon">
+            <i class="fa-solid fa-gem"></i>
+          </div>
+          <div class="card-title-group">
+            <div class="card-plan-name">Professional</div>
+            <p class="card-subtext">Best for Growing Salons</p>
+          </div>
+          <div class="card-price-right">
+            <span class="currency">₹</span><span class="amount" id="proPrice">149</span><span class="duration">/mo</span>
+          </div>
+        </div>
+
+       <div class="coupon-box" data-monthly-label="Popular Code" data-monthly-code="PRO149" data-yearly-label="20% OFF Code" data-yearly-code="PROSAVE20">
+  <span class="coupon-label"><i class="fa-solid fa-ticket"></i> <span class="coupon-text">Popular Code</span></span>
+  <code class="coupon-code">PRO149</code>
+  <button type="button" class="coupon-copy-btn" aria-label="Copy coupon code">
+    <i class="fa-regular fa-copy"></i> <span>Copy</span>
+  </button>
+</div>
+
+        <button type="button" class="plan-btn solid-btn">Start Free Trial</button>
+      </div>
+
+      <div class="card-divider"></div>
+
+      <ul class="feature-list double-col">
+        <li><i class="fa-solid fa-check"></i><span>Up to 3 Branches</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Unlimited Staff</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Live Queue System</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Real-time Updates</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Google Maps Sync</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Promo Codes</span></li>
+        <li>
+          <i class="fa-solid fa-check"></i>
+          <span>Live Queue Management</span>
+          <span class="info-tooltip" data-tooltip="Real-time tracking of waiting customers">
+            <i class="fa-solid fa-circle-info"></i>
+          </span>
+        </li>
+        <li><i class="fa-solid fa-check"></i><span>Membership Plans</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Wallet System</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Daily Sales Report</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Analytics Panel</span></li>
+        <li><i class="fa-solid fa-check"></i><span>WhatsApp Alerts</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Priority Support</span></li>
+      </ul>
+    </div>
+
+    <!-- Card 3: Premium -->
+    <div class="pricing-card side-card">
+      <div class="card-left-panel">
+        <div class="card-header-row">
+          <div class="card-top-icon">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <div class="card-title-group">
+            <div class="card-plan-name">Premium</div>
+            <p class="card-subtext">Best for Large Salons</p>
+          </div>
+          <div class="card-price-right">
+            <span class="currency">₹</span><span class="amount" id="premPrice">199</span><span class="duration">/mo</span>
+          </div>
+        </div>
+
+        <div class="coupon-box" data-monthly-label="VIP Code" data-monthly-code="PREM199" data-yearly-label="20% OFF Code" data-yearly-code="PREMSAVE20">
+  <span class="coupon-label"><i class="fa-solid fa-ticket"></i> <span class="coupon-text">VIP Code</span></span>
+  <code class="coupon-code">PREM199</code>
+  <button type="button" class="coupon-copy-btn" aria-label="Copy coupon code">
+    <i class="fa-regular fa-copy"></i> <span>Copy</span>
+  </button>
+</div>
+
+        <button type="button" class="plan-btn outline-btn">Go Premium</button>
+      </div>
+
+      <div class="card-divider"></div>
+
+      <ul class="feature-list">
+        <li><i class="fa-solid fa-check"></i><span>Unlimited Branches</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Unlimited Staff</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Business Analytics</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Inventory Control</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Employee Attendance</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Loyalty Program</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Custom QR Menu</span></li>
+        <li><i class="fa-solid fa-check"></i><span>24×7 Support</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Dedicated Manager</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Early Access</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bottom Feature Guarantees Bar -->
+  <div class="guarantee-modern" aria-label="SalonApp Guarantees">
+  <div class="guarantee-modern-grid">
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="g-tile-text">
+        <h4>No Hidden Charges</h4>
+        <p>100% Transparent</p>
+      </div>
+    </div>
+
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-rotate-left"></i></div>
+      <div class="g-tile-text">
+        <h4>Cancel Anytime</h4>
+        <p>No Lock-in Period</p>
+      </div>
+    </div>
+
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-file-shield"></i></div>
+      <div class="g-tile-text">
+        <h4>Salon Register Certificate</h4>
+        <p>Official Certificate</p>
+      </div>
+    </div>
+
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-laptop-code"></i></div>
+      <div class="g-tile-text">
+        <h4>Free Dashboard Access</h4>
+        <p>Admin Panel Access</p>
+      </div>
+    </div>
+
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-lock"></i></div>
+      <div class="g-tile-text">
+        <h4>Secure &amp; Safe</h4>
+        <p>Your data is protected</p>
+      </div>
+    </div>
+
+    <div class="guarantee-tile">
+      <div class="g-tile-icon"><i class="fa-solid fa-headset"></i></div>
+      <div class="g-tile-text">
+        <h4>24×7 Support</h4>
+        <p>We are here for you</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+            
+ <!-- end.. -->
+
+<script src="js/main.js"></script>
+</body>
+</html>
