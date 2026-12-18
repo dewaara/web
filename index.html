@@ -522,9 +522,71 @@ CERTIFICATES & DOCUMENTS SECTION
 
 </section>
 
+<section class="steps-section" id="stepsSection">
+    <div class="steps-header">
+      <h2>Book in <span>4 Easy Steps</span></h2>
+      <p>
+        Book your favorite salon appointment in just a few simple steps.<br />
+      </p>
+    </div>
+
+    <!-- Compact Stepper Bar (Desktop, Tablet & Mobile) -->
+    <div class="stepper-bar" id="stepperBar">
+      <div class="stepper-line-bg"></div>
+      <div class="stepper-line-fill" id="stepperLineFill"></div>
+
+      <button type="button" class="step-node active" data-step="0" aria-label="Step 1">
+        <span class="step-circle">01</span>
+      </button>
+      <button type="button" class="step-node" data-step="1" aria-label="Step 2">
+        <span class="step-circle">02</span>
+      </button>
+      <button type="button" class="step-node" data-step="2" aria-label="Step 3">
+        <span class="step-circle">03</span>
+      </button>
+      <button type="button" class="step-node" data-step="3" aria-label="Step 4">
+        <span class="step-circle">04</span>
+      </button>
+    </div>
+
+    <div class="swipe-hint">
+      <i class="fa-solid fa-arrows-left-right"></i>
+      <span>Swipe to view all steps</span>
+    </div>
+
+    <!-- 4 Cards Row -->
+    <div class="steps-grid" id="stepsGrid"></div>
+
+    <!-- Mobile/Tablet Dots -->
+    <div class="mobile-dots" id="mobileDots" aria-label="Step Navigation"></div>
+
+  
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-overlay" id="lightboxOverlay" aria-hidden="true">
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close Preview">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="lightbox-img-wrap">
+        <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous Screenshot">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <img src="" alt="Screenshot Preview" id="lightboxImg" />
+        <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Next Screenshot">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
 <section id="pricing" class="pricing-section pricing-tablet-split">
   <div class="pricing-header">
-    <h2>Flexible Pricing for Every Salon</h2>
+    <h2>Flexible Pricing Plans</h2>
     <p>Simple, transparent plans designed to scale effortlessly with your salon business.</p>
 
     <div class="billing-toggle-container">

@@ -7,6 +7,7 @@ html {
   overflow-x: hidden;
 }
 
+
 :root {
   --bg-color: #f6f6f8;
   --text-primary: #1a1a1a;
@@ -16,6 +17,12 @@ html {
   --card-bg: rgba(255, 255, 255, 0.9);
   --glass-border: rgba(0, 0, 0, 0.08);
   --primary-purple: #4a154b;
+ 
+  /* Derived subtle tones */
+  --brand-soft: color-mix(in srgb, var(--purple-brand) 12%, transparent);
+  --brand-dash: color-mix(in srgb, var(--purple-brand) 38%, transparent);
+  --phone-frame: #111217;
+
 }
 
 body.dark-theme {
@@ -26,6 +33,10 @@ body.dark-theme {
   --btn-text: #2b2c2f;
   --card-bg: rgba(43, 44, 47, 0.95);
   --glass-border: rgba(255, 255, 255, 0.15);
+
+  --brand-soft: color-mix(in srgb, var(--purple-brand) 16%, transparent);
+  --brand-dash: color-mix(in srgb, var(--purple-brand) 42%, transparent);
+  --phone-frame: #141518;
 }
 
 /* Reset & Base Setup */
@@ -1696,8 +1707,552 @@ DOCUMENT VIEWER DIALOG / MODAL STYLES
 
 /* screenshot section */
 
+/*===== 4 steps booking setion =======*/
 
+.steps-section {
+  max-width: 1300px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
 
+.steps-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.steps-header h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.steps-header h2 span {
+  color: var(--purple-brand);
+}
+
+.steps-header p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+/* Stepper Bar (Desktop, Tablet & Mobile) */
+.stepper-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  margin-bottom: clamp(18px, 2.5vw, 26px);
+}
+
+.stepper-line-bg {
+  position: absolute;
+  top: 50%;
+  left: 12.5%;
+  right: 12.5%;
+  border-top: 2px dashed var(--brand-dash);
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.stepper-line-fill {
+  position: absolute;
+  top: 50%;
+  left: 12.5%;
+  width: 0%;
+  height: 2.5px;
+  background: var(--purple-brand);
+  border-radius: 2px;
+  transform: translateY(-50%);
+  z-index: 2;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.step-node {
+  display: flex;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+}
+
+.step-circle {
+  width: clamp(34px, 4vw, 44px);
+  height: clamp(34px, 4vw, 44px);
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1.5px dashed var(--brand-dash);
+  color: var(--purple-brand);
+  font-size: clamp(11px, 1.2vw, 13px);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Automatic outer ring on active step point */
+.step-circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--purple-brand);
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+.step-node.completed .step-circle,
+.step-node.active .step-circle {
+  background: var(--purple-brand);
+  border-style: solid;
+  border-color: var(--purple-brand);
+  color: var(--btn-text);
+}
+
+.step-node.active .step-circle {
+  box-shadow: 0 0 0 5px var(--brand-soft);
+}
+
+.step-node.active .step-circle::after,
+.step-node:hover .step-circle::after {
+  animation: stepOuterRing 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Swipe Hint (Tablet & Mobile) */
+.swipe-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple-brand);
+  margin-bottom: 12px;
+  opacity: 0.9;
+}
+
+/* Desktop: 4-Column Static Grid */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 22px);
+  align-items: stretch;
+}
+
+/* overflow: visible so icon outer ring never clips */
+.step-card {
+  position: relative;
+  overflow: visible;
+  background: var(--card-bg);
+  border-radius: 22px;
+  border: 1.5px solid var(--glass-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  padding: 20px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.dark-theme .step-card {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.step-card.active {
+  border-color: var(--purple-brand);
+  box-shadow: 0 16px 36px var(--brand-soft);
+}
+
+/* Icon Bubble + Automatic & Hover Outer Ring */
+.step-icon-bubble {
+  width: clamp(50px, 4.6vw, 58px);
+  height: clamp(50px, 4.6vw, 58px);
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--purple-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 1.6vw, 21px);
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: visible;
+  z-index: 2;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.step-icon-bubble::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--purple-brand);
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+.step-card.active .step-icon-bubble {
+  background: var(--purple-brand);
+  color: var(--btn-text);
+  box-shadow: 0 0 0 5px var(--brand-soft);
+}
+
+/* Default automatic ring on active card icon */
+.step-card.active .step-icon-bubble::after {
+  animation: iconOuterRing 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Stronger / faster ring on hover */
+.step-icon-bubble:hover,
+.step-card:hover .step-icon-bubble {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 6px var(--brand-soft);
+}
+
+.step-icon-bubble:hover::after,
+.step-card:hover .step-icon-bubble::after {
+  animation: iconOuterRing 0.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.step-icon-bubble:hover i,
+.step-card:hover .step-icon-bubble i {
+  transform: scale(1.08);
+  transition: transform 0.28s ease;
+}
+
+@keyframes iconOuterRing {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes stepOuterRing {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+.step-card h3 {
+  font-size: clamp(15px, 1.35vw, 17px);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.step-card p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  margin-bottom: 12px;
+}
+
+/* Clean Local Screenshot Container (No Default Phone Frame) */
+.screenshot-frame {
+  width: 100%;
+  height: clamp(290px, 28vw, 360px);
+  border: none;
+  border-radius: 16px 16px 20px 20px;
+  background: transparent;
+  overflow: hidden;
+  margin-top: auto;
+  position: relative;
+}
+
+.screenshot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.img-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--purple-brand);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 12px;
+}
+
+.zoom-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(17, 18, 23, 0.78);
+  color: #ffffff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.screenshot-frame:hover .zoom-hint {
+  opacity: 1;
+}
+
+/* Mobile Dots */
+.mobile-dots {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.m-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  background: var(--brand-dash);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.m-dot.active {
+  width: 28px;
+  background: var(--purple-brand);
+}
+
+/* Bottom Summary Box */
+.bottom-banner {
+  margin: 26px auto 0;
+  max-width: 470px;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  backdrop-filter: blur(8px);
+}
+
+.banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--purple-brand);
+  color: var(--btn-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banner-text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--purple-brand);
+}
+
+.banner-text span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Lightbox Modal */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 26, 0.84);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  z-index: 1000;
+}
+
+.lightbox-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 440px;
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+.lightbox-img-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.lightbox-content img {
+  width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(17, 18, 23, 0.72);
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.lightbox-nav:hover {
+  background: var(--purple-brand);
+  color: var(--btn-text);
+}
+
+.lightbox-nav.prev { left: 8px; }
+.lightbox-nav.next { right: 8px; }
+
+.lightbox-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--purple-brand);
+  color: var(--btn-text);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Flexible Tablet & Mobile Horizontal Snap Row */
+@media (max-width: 1024px) {
+  .swipe-hint,
+  .mobile-dots {
+    display: flex;
+  }
+
+  .steps-grid {
+    display: flex;
+    flex-direction: row;
+    gap: clamp(12px, 2.5vw, 20px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: clamp(16px, 8vw, 64px);
+    padding: 14px clamp(16px, 8vw, 64px) 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .steps-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .step-card {
+    flex: 0 0 clamp(250px, 56vw, 340px);
+    scroll-snap-align: center;
+    padding: 20px 14px 0;
+  }
+
+  .screenshot-frame {
+    height: clamp(280px, 46vw, 350px);
+  }
+}
+
+@media (max-width: 540px) {
+  .steps-grid {
+    scroll-padding-inline: 18px;
+    padding-inline: 18px;
+  }
+
+  .step-card {
+    flex: 0 0 min(84vw, 320px);
+    padding: 18px 12px 0;
+  }
+
+  .screenshot-frame {
+    height: 310px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-icon-bubble,
+  .step-icon-bubble::after,
+  .step-icon-bubble i,
+  .step-circle::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 /* ==========================================
    PRICING SECTION (ORGANIZED)
 ========================================== */

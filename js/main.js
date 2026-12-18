@@ -399,7 +399,300 @@ window.addEventListener(
 /* ======================================
    CERTIFICATE / DOCUMENT VIEWER MODAL
 ====================================== */
+// Replace these paths with your actual local screenshot files
+const bookingSteps = [
+  {
+    stepNumber: '01',
+    icon: 'fa-solid fa-magnifying-glass',
+    title: 'Search Salon',
+    desc: 'Search for the best salons near you based on your location.',
+    image: './img/step1.png'
+  },
+  {
+    stepNumber: '02',
+    icon: 'fa-solid fa-scissors',
+    title: 'Choose Service',
+    desc: 'Choose your desired service from the wide range of services.',
+    image: './img/step2.png'
+  },
+  {
+    stepNumber: '03',
+    icon: 'fa-regular fa-calendar-check',
+    title: 'Select Date & Time',
+    desc: 'Pick the date and time that suits you best.',
+    image: './img/step3.png'
+  },
+  {
+    stepNumber: '04',
+    icon: 'fa-solid fa-check',
+    title: 'Confirm Booking',
+    desc: "Confirm your booking and relax! We'll take care of the rest.",
+    image: './img/step4.png'
+  }
+];
 
+const stepsGrid = document.getElementById('stepsGrid');
+const stepNodes = document.querySelectorAll('.step-node');
+const stepperLineFill = document.getElementById('stepperLineFill');
+const mobileDotsWrap = document.getElementById('mobileDots');
+
+const lightboxOverlay = document.getElementById('lightboxOverlay');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxCaption = document.getElementById('lightboxCaption');
+const lightboxClose = document.getElementById('lightboxClose');
+const lightboxPrev = document.getElementById('lightboxPrev');
+const lightboxNext = document.getElementById('lightboxNext');
+
+let activeStep = 0;
+let lightboxIndex = 0;
+let autoTimer = null;
+let scrollSyncTimer = null;
+let isPaused = false;
+let isProgrammaticScroll = false;
+const AUTO_INTERVAL = 2600;
+
+function isCompactViewport() {
+  return window.innerWidth <= 1024;
+}
+
+function renderCards() {
+  stepsGrid.innerHTML = '';
+  mobileDotsWrap.innerHTML = '';
+
+  bookingSteps.forEach((step, index) => {
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.dataset.step = index;
+
+    card.innerHTML = `
+      <div class="step-icon-bubble">
+        <i class="${step.icon}"></i>
+      </div>
+      <h3>${step.title}</h3>
+      <p>${step.desc}</p>
+      <div class="screenshot-frame" title="Click to zoom screenshot">
+        <img src="${step.image}" alt="${step.title}" loading="lazy" />
+        <span class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+      </div>
+    `;
+
+    const img = card.querySelector('img');
+    img.addEventListener('error', () => {
+      const frame = card.querySelector('.screenshot-frame');
+      frame.innerHTML = `
+        <div class="img-fallback">
+          <i class="fa-regular fa-image"></i>
+          <span>Add ${step.image}</span>
+        </div>
+      `;
+    });
+
+    card.addEventListener('click', () => {
+      setActiveStep(index, isCompactViewport());
+      restartAuto();
+    });
+
+    const frame = card.querySelector('.screenshot-frame');
+    frame.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openLightbox(index);
+    });
+
+    card.addEventListener('mouseenter', () => {
+      isPaused = true;
+    });
+    card.addEventListener('mouseleave', () => {
+      isPaused = false;
+    });
+
+    stepsGrid.appendChild(card);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'm-dot';
+    dot.setAttribute('aria-label', `Go to Step ${step.stepNumber}`);
+    dot.addEventListener('click', () => {
+      setActiveStep(index, true);
+      restartAuto();
+    });
+    mobileDotsWrap.appendChild(dot);
+  });
+}
+
+function centerCardInTrack(card) {
+  if (!card || !isCompactViewport()) return;
+
+  const targetLeft =
+    card.offsetLeft - (stepsGrid.clientWidth - card.clientWidth) / 2;
+
+  isProgrammaticScroll = true;
+  stepsGrid.scrollTo({
+    left: Math.max(0, targetLeft),
+    behavior: 'smooth'
+  });
+
+  clearTimeout(scrollSyncTimer);
+  scrollSyncTimer = setTimeout(() => {
+    isProgrammaticScroll = false;
+  }, 550);
+}
+
+function setActiveStep(index, shouldCenter = false) {
+  activeStep = index;
+
+  stepNodes.forEach((node, idx) => {
+    node.classList.toggle('active', idx === activeStep);
+    node.classList.toggle('completed', idx < activeStep);
+  });
+  stepperLineFill.style.width = `${activeStep * 25}%`;
+
+  mobileDotsWrap.querySelectorAll('.m-dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === activeStep);
+  });
+
+  const cards = stepsGrid.querySelectorAll('.step-card');
+  cards.forEach((card, idx) => {
+    card.classList.toggle('active', idx === activeStep);
+    card.classList.toggle('completed', idx < activeStep);
+  });
+
+  if (shouldCenter) {
+    centerCardInTrack(cards[activeStep]);
+  }
+}
+
+// Calm manual swipe sync (prevents fast multi-step skipping)
+stepsGrid.addEventListener(
+  'scroll',
+  () => {
+    if (!isCompactViewport() || isProgrammaticScroll) return;
+
+    clearTimeout(scrollSyncTimer);
+    scrollSyncTimer = setTimeout(() => {
+      const cards = [...stepsGrid.querySelectorAll('.step-card')];
+      const trackCenter = stepsGrid.scrollLeft + stepsGrid.clientWidth / 2;
+
+      let closestIdx = activeStep;
+      let minDist = Infinity;
+
+      cards.forEach((card, idx) => {
+        const cardCenter = card.offsetLeft + card.clientWidth / 2;
+        const dist = Math.abs(trackCenter - cardCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      if (closestIdx !== activeStep) {
+        setActiveStep(closestIdx, false);
+        restartAuto();
+      }
+    }, 140);
+  },
+  { passive: true }
+);
+
+function startAuto() {
+  stopAuto();
+  autoTimer = setInterval(() => {
+    if (!isPaused && !lightboxOverlay.classList.contains('open')) {
+      const next = (activeStep + 1) % bookingSteps.length;
+      setActiveStep(next, isCompactViewport());
+    }
+  }, AUTO_INTERVAL);
+}
+
+function stopAuto() {
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+}
+
+function restartAuto() {
+  startAuto();
+}
+
+stepNodes.forEach((node) => {
+  node.addEventListener('click', () => {
+    const idx = Number(node.dataset.step);
+    setActiveStep(idx, isCompactViewport());
+    restartAuto();
+  });
+});
+
+// Lightbox
+function openLightbox(index) {
+  lightboxIndex = index;
+  updateLightbox();
+  lightboxOverlay.classList.add('open');
+  lightboxOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function updateLightbox() {
+  const step = bookingSteps[lightboxIndex];
+  lightboxImg.src = step.image;
+  lightboxImg.alt = step.title;
+  lightboxCaption.textContent = `Step ${step.stepNumber}: ${step.title}`;
+}
+
+function closeLightbox() {
+  lightboxOverlay.classList.remove('open');
+  lightboxOverlay.setAttribute('aria-hidden', 'true');
+  lightboxImg.src = '';
+}
+
+lightboxPrev.addEventListener('click', (e) => {
+  e.stopPropagation();
+  lightboxIndex = (lightboxIndex - 1 + bookingSteps.length) % bookingSteps.length;
+  updateLightbox();
+});
+
+lightboxNext.addEventListener('click', (e) => {
+  e.stopPropagation();
+  lightboxIndex = (lightboxIndex + 1) % bookingSteps.length;
+  updateLightbox();
+});
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightboxOverlay.addEventListener('click', (e) => {
+  if (e.target === lightboxOverlay) closeLightbox();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!lightboxOverlay.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') {
+    lightboxIndex = (lightboxIndex + 1) % bookingSteps.length;
+    updateLightbox();
+  }
+  if (e.key === 'ArrowLeft') {
+    lightboxIndex = (lightboxIndex - 1 + bookingSteps.length) % bookingSteps.length;
+    updateLightbox();
+  }
+});
+
+// Keep active card centered when resizing tablet/mobile viewport
+window.addEventListener('resize', () => {
+  if (isCompactViewport()) {
+    const cards = stepsGrid.querySelectorAll('.step-card');
+    centerCardInTrack(cards[activeStep]);
+  } else {
+    stepsGrid.scrollTo({ left: 0, behavior: 'auto' });
+  }
+});
+
+// Tab Visibility API
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAuto();
+  else startAuto();
+});
+
+renderCards();
+setActiveStep(0, false);
+startAuto();
+// 4 steps booking end
 // Coupon Code Copy-to-Clipboard Logic
 document.querySelectorAll(".coupon-copy-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
