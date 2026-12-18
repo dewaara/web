@@ -807,16 +807,52 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!kfTrack || !kfStage || !kfDotsWrap) return;
 
   const kfFeatures = [
-    { icon: 'fa-solid fa-users', title: 'Dual Platform', desc: 'Separate dashboards for customers and barbers.' },
-    { icon: 'fa-solid fa-mobile-screen', title: 'Quick OTP Login', desc: 'Secure and fast login using mobile number and OTP.' },
-    { icon: 'fa-solid fa-calendar-check', title: 'Easy Booking', desc: 'Book appointments within seconds using an intuitive interface.' },
-    { icon: 'fa-solid fa-clock', title: 'Live Queue', desc: 'Track waiting time before reaching the salon.' },
-    { icon: 'fa-solid fa-wallet', title: 'Secure Payment', desc: 'Pay safely through multiple online payment methods.' },
-    { icon: 'fa-solid fa-bell', title: 'Smart Reminders', desc: 'Instant alerts for upcoming salon appointments.' },
-    { icon: 'fa-solid fa-star', title: 'Ratings & Reviews', desc: 'Trusted feedback from real salon customers.' },
-    { icon: 'fa-solid fa-chart-line', title: 'Sales Analytics', desc: 'Track daily bookings, revenue, and top services easily.' },
-    { icon: 'fa-solid fa-tags', title: 'Offers & Coupons', desc: 'Create festive discounts and loyalty deals for repeat visits.' }
-  ];
+  {
+    icon: 'fa-solid fa-users-gear',
+    title: 'Dual User Platform',
+    desc: 'Customers and barbers can access the same platform with separate dashboards.'
+  },
+  {
+    icon: 'fa-solid fa-mobile-screen-button',
+    title: 'Quick OTP Login',
+    desc: 'Secure login using your mobile number and one-time password.'
+  },
+  {
+    icon: 'fa-solid fa-location-dot',
+    title: 'Nearby Salons',
+    desc: 'Find nearby salons with location, rating, and directions.'
+  },
+  {
+    icon: 'fa-solid fa-scissors',
+    title: 'Choose Barber & Services',
+    desc: 'Choose your favorite barber, explore salon services, and view pricing in one place.'
+  },
+  {
+    icon: 'fa-solid fa-calendar-check',
+    title: 'Flexible Time Slots',
+    desc: 'Choose your preferred date and time slot based on real-time barber availability.'
+  },
+  {
+    icon: 'fa-solid fa-bell',
+    title: 'Booking Notifications',
+    desc: 'Receive instant notifications for bookings, reminders, cancellations, and any updates.'
+  },
+  {
+    icon: 'fa-solid fa-star-half-stroke',
+    title: 'Reviews & Feedback',
+    desc: 'View your booking history and rate your salon experience with reviews and feedback.'
+  },
+  {
+    icon: 'fa-solid fa-tags',
+    title: 'Exclusive Offers',
+    desc: 'Enjoy exciting discounts, cashback offers, and special deals on salon bookings.'
+  },
+  {
+    icon: 'fa-solid fa-headset',
+    title: '24x7 Support',
+    desc: 'Our support team is available 24x7 to assist customers and barbers with any technical issues.'
+  }
+];
 
   const kfTotal = kfFeatures.length;
   const KF_AUTO_DELAY = 2600;
