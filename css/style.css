@@ -1707,6 +1707,372 @@ DOCUMENT VIEWER DIALOG / MODAL STYLES
 
 /* screenshot section */
 
+/* key features section */
+/* ======================================
+   KEY FEATURES SECTION (COMPLETE CSS)
+====================================== */
+.features-section {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 52px 20px 64px;
+  overflow-x: clip;
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+/* Header */
+.features-header {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.eyebrow-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: var(--purple-brand);
+}
+
+.line-cap {
+  width: 34px;
+  height: 1.5px;
+  background: var(--brand-dash);
+}
+
+.dot-cap {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--purple-brand);
+}
+
+.features-header h1 {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.8px;
+  line-height: 1.15;
+}
+
+.features-header h1 span {
+  color: var(--purple-brand);
+}
+
+.title-underline {
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--purple-brand);
+  border-radius: 3px;
+  margin: 12px auto 16px;
+}
+
+.features-header p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Carousel Wrapper & Stage */
+.carousel-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-stage {
+  width: 100%;
+  overflow: hidden;
+  padding: 34px 0 42px;
+  touch-action: pan-y;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Card (No overflow: hidden so outer icon ring never clips) */
+.feature-card {
+  position: relative;
+  flex: 0 0 245px;
+  width: 245px;
+  height: 360px;
+  margin: 0 11px;
+  padding: 32px 20px 28px;
+  background: var(--card-bg);
+  border-radius: 22px;
+  border: 1.5px solid var(--glass-border);
+  box-shadow:
+    inset 0 -6px 0 0 var(--purple-brand),
+    0 12px 28px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    flex-basis 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Optional gradient bottom strip element (if used in JS card HTML) */
+.card-bottom-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--purple-brand), var(--brand-dash), var(--purple-brand));
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+/* Active Center Card */
+.feature-card.is-center {
+  flex: 0 0 278px;
+  width: 278px;
+  height: 410px;
+  border: 1.8px solid var(--purple-brand);
+  box-shadow:
+    inset 0 0 0 0 transparent,
+    0 18px 40px var(--brand-soft);
+  z-index: 3;
+}
+
+.feature-card.is-center .card-bottom-strip {
+  opacity: 0;
+}
+
+/* Icon Bubble + Outer Ring Animation */
+.icon-bubble {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  box-shadow: inset 0 0 0 5px var(--glass-border), 0 8px 18px rgba(0, 0, 0, 0.06);
+  transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.icon-bubble::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--purple-brand);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.icon-bubble i {
+  font-size: 36px;
+  color: var(--purple-brand);
+  transition: color 0.65s ease, transform 0.4s ease;
+}
+
+/* Hover ring animation on non-center cards */
+.feature-card:not(.is-center):hover .icon-bubble::before,
+.feature-card:not(.is-center) .icon-bubble:hover::before {
+  animation: outerRingPulse 1.6s ease-out infinite;
+}
+
+.feature-card:not(.is-center):hover .icon-bubble i {
+  transform: scale(1.06);
+}
+
+/* Automatic outer ring on active center card */
+.feature-card.is-center .icon-bubble {
+  width: 112px;
+  height: 112px;
+  background: var(--purple-brand);
+  box-shadow: 0 0 0 8px var(--brand-soft), 0 14px 28px rgba(0, 0, 0, 0.18);
+  margin-bottom: 26px;
+}
+
+.feature-card.is-center .icon-bubble::before {
+  inset: -8px;
+  border-width: 2.5px;
+  animation: outerRingPulse 2s ease-out infinite;
+}
+
+.feature-card.is-center .icon-bubble i {
+  font-size: 44px;
+  color: var(--btn-text);
+}
+
+@keyframes outerRingPulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.98);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+
+/* Card Typography */
+.feature-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.feature-card.is-center h3 {
+  font-size: 20px;
+}
+
+.card-bar {
+  width: 24px;
+  height: 2.5px;
+  background: var(--purple-brand);
+  border-radius: 2px;
+  margin: 0 auto 14px;
+}
+
+.feature-card p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 215px;
+}
+
+/* Arrows (Desktop & Tablet) */
+.arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+  color: var(--text-primary);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.arrow-btn:hover {
+  background: var(--purple-brand);
+  color: var(--btn-text);
+}
+
+.prev-arrow {
+  left: 22px;
+}
+
+.next-arrow {
+  right: 22px;
+}
+
+/* Pagination Dots & Progress Bar */
+.pagination-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.p-dot {
+  position: relative;
+  overflow: hidden;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: var(--brand-dash);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.p-dot.active {
+  width: 32px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  transform: none;
+}
+
+.p-dot-progress {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--purple-brand);
+  border-radius: 999px;
+}
+
+@keyframes dotFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track,
+  .feature-card,
+  .icon-bubble {
+    transition-duration: 0.01ms !important;
+  }
+  .icon-bubble::before,
+  .p-dot-progress {
+    animation: none !important;
+  }
+  .p-dot-progress {
+    width: 100%;
+  }
+}
+
+/* Mobile: Remove left/right arrows */
+@media (max-width: 640px) {
+  .features-header h1 {
+    font-size: 36px;
+  }
+  .arrow-btn {
+    display: none;
+  }
+}
+
 /*===== 4 steps booking setion =======*/
 
 .steps-section {
@@ -3203,6 +3569,7 @@ TABLET RESPONSIVE (max-width: 1024px)
     z-index: 3;
     white-space: nowrap;
 }
+
 }
 
 

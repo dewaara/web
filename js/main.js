@@ -399,7 +399,9 @@ window.addEventListener(
 /* ======================================
    CERTIFICATE / DOCUMENT VIEWER MODAL
 ====================================== */
-// Replace these paths with your actual local screenshot files
+// key features sections 
+
+// 4 steps booking step 
 const bookingSteps = [
   {
     stepNumber: '01',
@@ -693,6 +695,7 @@ renderCards();
 setActiveStep(0, false);
 startAuto();
 // 4 steps booking end
+
 // Coupon Code Copy-to-Clipboard Logic
 document.querySelectorAll(".coupon-copy-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -792,5 +795,213 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 });
+//key features
+// key features sections
+(() => {
+  const kfTrack = document.getElementById('carouselTrack');
+  const kfStage = document.getElementById('carouselStage');
+  const kfDotsWrap = document.getElementById('paginationDots');
+  const kfPrevBtn = document.getElementById('prevBtn');
+  const kfNextBtn = document.getElementById('nextBtn');
+
+  if (!kfTrack || !kfStage || !kfDotsWrap) return;
+
+  const kfFeatures = [
+    { icon: 'fa-solid fa-users', title: 'Dual Platform', desc: 'Separate dashboards for customers and barbers.' },
+    { icon: 'fa-solid fa-mobile-screen', title: 'Quick OTP Login', desc: 'Secure and fast login using mobile number and OTP.' },
+    { icon: 'fa-solid fa-calendar-check', title: 'Easy Booking', desc: 'Book appointments within seconds using an intuitive interface.' },
+    { icon: 'fa-solid fa-clock', title: 'Live Queue', desc: 'Track waiting time before reaching the salon.' },
+    { icon: 'fa-solid fa-wallet', title: 'Secure Payment', desc: 'Pay safely through multiple online payment methods.' },
+    { icon: 'fa-solid fa-bell', title: 'Smart Reminders', desc: 'Instant alerts for upcoming salon appointments.' },
+    { icon: 'fa-solid fa-star', title: 'Ratings & Reviews', desc: 'Trusted feedback from real salon customers.' },
+    { icon: 'fa-solid fa-chart-line', title: 'Sales Analytics', desc: 'Track daily bookings, revenue, and top services easily.' },
+    { icon: 'fa-solid fa-tags', title: 'Offers & Coupons', desc: 'Create festive discounts and loyalty deals for repeat visits.' }
+  ];
+
+  const kfTotal = kfFeatures.length;
+  const KF_AUTO_DELAY = 2600;
+  const KF_SLIDE_DURATION = 650;
+
+  let kfCurrentPos = kfTotal + 2;
+  let kfIsTransitioning = false;
+  let kfTimer = null;
+  let kfFallbackTimer = null;
+  let kfTouchStartX = 0;
+
+  const kfRealIndex = (pos) => ((pos % kfTotal) + kfTotal) % kfTotal;
+
+  function kfBuildCards() {
+    kfTrack.innerHTML = '';
+    const loopList = [...kfFeatures, ...kfFeatures, ...kfFeatures];
+
+    loopList.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'feature-card';
+      card.dataset.pos = idx;
+      card.innerHTML = `
+        <div class="icon-bubble"><i class="${item.icon}"></i></div>
+        <h3>${item.title}</h3>
+        <div class="card-bar"></div>
+        <p>${item.desc}</p>
+      `;
+      card.addEventListener('click', () => {
+        if (kfIsTransitioning || idx === kfCurrentPos) return;
+        kfIsTransitioning = true;
+        kfCurrentPos = idx;
+        kfRender(true);
+        kfScheduleFallback();
+        kfRestartAuto();
+      });
+      kfTrack.appendChild(card);
+    });
+  }
+
+  function kfBuildDots() {
+    kfDotsWrap.innerHTML = '';
+    for (let i = 0; i < kfTotal; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'p-dot';
+      dot.setAttribute('aria-label', `Feature ${i + 1}`);
+      dot.innerHTML = '<span class="p-dot-progress"></span>';
+      dot.addEventListener('click', () => {
+        if (kfIsTransitioning) return;
+        kfIsTransitioning = true;
+        kfCurrentPos = kfTotal + i;
+        kfRender(true);
+        kfScheduleFallback();
+        kfRestartAuto();
+      });
+      kfDotsWrap.appendChild(dot);
+    }
+  }
+
+  function kfUpdateDots(animateProgress = true) {
+    const realIdx = kfRealIndex(kfCurrentPos);
+    kfDotsWrap.querySelectorAll('.p-dot').forEach((dot, idx) => {
+      const isActive = idx === realIdx;
+      dot.classList.remove('active');
+      const bar = dot.querySelector('.p-dot-progress');
+      if (bar) bar.style.animation = 'none';
+
+      if (isActive) {
+        void dot.offsetWidth;
+        dot.classList.add('active');
+        if (bar) {
+          bar.style.animation = animateProgress ? `dotFill ${KF_AUTO_DELAY}ms linear forwards` : 'none';
+        }
+      }
+    });
+  }
+
+  function kfRender(animate = true) {
+    const cards = kfTrack.querySelectorAll('.feature-card');
+    cards.forEach((card, idx) => card.classList.toggle('is-center', idx === kfCurrentPos));
+    kfUpdateDots(animate);
+
+    kfTrack.style.transition = animate
+      ? `transform ${KF_SLIDE_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`
+      : 'none';
+
+    const target = cards[kfCurrentPos];
+    if (!target) return;
+
+    const translateX = kfStage.clientWidth / 2 - (target.offsetLeft + target.offsetWidth / 2);
+    kfTrack.style.transform = `translateX(${translateX}px)`;
+  }
+
+  function kfFinishTransition() {
+    if (kfFallbackTimer) {
+      clearTimeout(kfFallbackTimer);
+      kfFallbackTimer = null;
+    }
+    kfIsTransitioning = false;
+
+    if (kfCurrentPos >= kfTotal * 2) {
+      kfCurrentPos -= kfTotal;
+      kfRender(false);
+    } else if (kfCurrentPos < kfTotal) {
+      kfCurrentPos += kfTotal;
+      kfRender(false);
+    }
+  }
+
+  function kfScheduleFallback() {
+    if (kfFallbackTimer) clearTimeout(kfFallbackTimer);
+    kfFallbackTimer = setTimeout(kfFinishTransition, KF_SLIDE_DURATION + 120);
+  }
+
+  function kfNext() {
+    if (kfIsTransitioning) return;
+    kfIsTransitioning = true;
+    kfCurrentPos += 1;
+    kfRender(true);
+    kfScheduleFallback();
+  }
+
+  function kfPrev() {
+    if (kfIsTransitioning) return;
+    kfIsTransitioning = true;
+    kfCurrentPos -= 1;
+    kfRender(true);
+    kfScheduleFallback();
+  }
+
+  function kfStopAuto() {
+    if (kfTimer) {
+      clearInterval(kfTimer);
+      kfTimer = null;
+    }
+  }
+
+  function kfStartAuto() {
+    kfStopAuto();
+    kfTimer = setInterval(kfNext, KF_AUTO_DELAY);
+  }
+
+  function kfRestartAuto() {
+    kfStartAuto();
+  }
+
+  kfTrack.addEventListener('transitionend', (e) => {
+    if (e.target === kfTrack && e.propertyName === 'transform') kfFinishTransition();
+  });
+
+  kfNextBtn?.addEventListener('click', () => { kfNext(); kfRestartAuto(); });
+  kfPrevBtn?.addEventListener('click', () => { kfPrev(); kfRestartAuto(); });
+
+  kfStage.addEventListener('mouseenter', kfStopAuto);
+  kfStage.addEventListener('mouseleave', kfStartAuto);
+
+  kfStage.addEventListener('touchstart', (e) => {
+    kfTouchStartX = e.changedTouches[0].screenX;
+    kfStopAuto();
+  }, { passive: true });
+
+  kfStage.addEventListener('touchend', (e) => {
+    const diff = kfTouchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 45) diff > 0 ? kfNext() : kfPrev();
+    kfStartAuto();
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    const modalOpen = document.getElementById('lightboxOverlay')?.classList.contains('open')
+      || document.getElementById('videoModal')?.style.display === 'flex';
+    if (modalOpen) return;
+    if (e.key === 'ArrowRight') { kfNext(); kfRestartAuto(); }
+    if (e.key === 'ArrowLeft') { kfPrev(); kfRestartAuto(); }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    document.hidden ? kfStopAuto() : kfStartAuto();
+  });
+
+  window.addEventListener('resize', () => kfRender(false));
+
+  kfBuildCards();
+  kfBuildDots();
+  kfRender(false);
+  kfStartAuto();
+})();
 // ending point
 });
