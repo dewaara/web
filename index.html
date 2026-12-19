@@ -620,6 +620,68 @@ CERTIFICATES & DOCUMENTS SECTION
     </div>
   </div>
 
+  <!-- App Screen screenshort section -->
+   <section class="screenshots-section" id="screenshots" data-mode="mobile">
+    <div class="section-header">
+      <h1>App <span>Screenshots</span></h1>
+      <p>Explore the sleek design and user-friendly interface of SalonApp.</p>
+
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-mode="mobile" role="tab" aria-selected="true">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <span>Mobile App</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="dashboard" role="tab" aria-selected="false">
+          <i class="fa-solid fa-desktop"></i>
+          <span>Salon Partner Dashboard</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ss-carousel-wrap">
+      <button type="button" class="ss-arrow ss-prev" id="ssPrevBtn" aria-label="Previous screenshot">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <div class="ss-stage" id="ssStage">
+        <div class="ss-track" id="ssTrack"></div>
+      </div>
+
+      <button type="button" class="ss-arrow ss-next" id="ssNextBtn" aria-label="Next screenshot">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="ss-dots" id="ssDots"></div>
+  </section>
+
+  <!-- Full Image Lightbox Modal -->
+  <div class="ss-modal" id="ssModal" aria-hidden="true">
+    <div class="ss-modal-backdrop" id="ssModalBackdrop"></div>
+    <div class="ss-modal-box" role="dialog" aria-modal="true" aria-label="Screenshot Preview">
+      <button type="button" class="ss-modal-close" id="ssModalClose" aria-label="Close preview">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <button type="button" class="ss-modal-nav ss-modal-prev" id="ssModalPrev" aria-label="Previous image">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <div class="ss-modal-media">
+        <img id="ssModalImg" src="" alt="" />
+        <div class="ss-modal-caption">
+          <strong id="ssModalTitle"></strong>
+          <span id="ssModalCounter"></span>
+        </div>
+      </div>
+
+      <button type="button" class="ss-modal-nav ss-modal-next" id="ssModalNext" aria-label="Next image">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pricing plan section -->
+
 <section id="pricing" class="pricing-section pricing-tablet-split">
   <div class="pricing-header">
     <h2>Flexible Pricing Plans</h2>
