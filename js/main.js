@@ -399,8 +399,251 @@ window.addEventListener(
 /* ======================================
    CERTIFICATE / DOCUMENT VIEWER MODAL
 ====================================== */
-// key features sections 
+// key features sections start
+// key features sections
+(() => {
+  const kfTrack = document.getElementById('carouselTrack');
+  const kfStage = document.getElementById('carouselStage');
+  const kfDotsWrap = document.getElementById('paginationDots');
+  const kfPrevBtn = document.getElementById('prevBtn');
+  const kfNextBtn = document.getElementById('nextBtn');
 
+  if (!kfTrack || !kfStage || !kfDotsWrap) return;
+
+  const kfFeatures = [
+  {
+    icon: 'fa-solid fa-users-gear',
+    title: 'Dual User Platform',
+    desc: 'Customers and barbers can access the same platform with separate dashboards.'
+  },
+  {
+    icon: 'fa-solid fa-mobile-screen-button',
+    title: 'Quick OTP Login',
+    desc: 'Secure login using your mobile number and one-time password.'
+  },
+  {
+    icon: 'fa-solid fa-location-dot',
+    title: 'Nearby Salons',
+    desc: 'Find nearby salons with location, rating, and directions.'
+  },
+  {
+    icon: 'fa-solid fa-scissors',
+    title: 'Choose Barber & Services',
+    desc: 'Choose your favorite barber, explore salon services, and view pricing in one place.'
+  },
+  {
+    icon: 'fa-solid fa-calendar-check',
+    title: 'Flexible Time Slots',
+    desc: 'Choose your preferred date and time slot based on real-time barber availability.'
+  },
+  {
+    icon: 'fa-solid fa-bell',
+    title: 'Booking Notifications',
+    desc: 'Receive instant notifications for bookings, reminders, cancellations, and any updates.'
+  },
+  {
+    icon: 'fa-solid fa-star-half-stroke',
+    title: 'Reviews & Feedback',
+    desc: 'View your booking history and rate your salon experience with reviews and feedback.'
+  },
+  {
+    icon: 'fa-solid fa-tags',
+    title: 'Exclusive Offers',
+    desc: 'Enjoy exciting discounts, cashback offers, and special deals on salon bookings.'
+  },
+  {
+    icon: 'fa-solid fa-headset',
+    title: '24x7 Support',
+    desc: 'Our support team is available 24x7 to assist customers and barbers with any technical issues.'
+  }
+];
+
+  const kfTotal = kfFeatures.length;
+  const KF_AUTO_DELAY = 2600;
+  const KF_SLIDE_DURATION = 650;
+
+  let kfCurrentPos = kfTotal + 2;
+  let kfIsTransitioning = false;
+  let kfTimer = null;
+  let kfFallbackTimer = null;
+  let kfTouchStartX = 0;
+
+  const kfRealIndex = (pos) => ((pos % kfTotal) + kfTotal) % kfTotal;
+
+  function kfBuildCards() {
+    kfTrack.innerHTML = '';
+    const loopList = [...kfFeatures, ...kfFeatures, ...kfFeatures];
+
+    loopList.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'feature-card';
+      card.dataset.pos = idx;
+      card.innerHTML = `
+        <div class="icon-bubble"><i class="${item.icon}"></i></div>
+        <h3>${item.title}</h3>
+        <div class="card-bar"></div>
+        <p>${item.desc}</p>
+      `;
+      card.addEventListener('click', () => {
+        if (kfIsTransitioning || idx === kfCurrentPos) return;
+        kfIsTransitioning = true;
+        kfCurrentPos = idx;
+        kfRender(true);
+        kfScheduleFallback();
+        kfRestartAuto();
+      });
+      kfTrack.appendChild(card);
+    });
+  }
+
+  function kfBuildDots() {
+    kfDotsWrap.innerHTML = '';
+    for (let i = 0; i < kfTotal; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'p-dot';
+      dot.setAttribute('aria-label', `Feature ${i + 1}`);
+      dot.innerHTML = '<span class="p-dot-progress"></span>';
+      dot.addEventListener('click', () => {
+        if (kfIsTransitioning) return;
+        kfIsTransitioning = true;
+        kfCurrentPos = kfTotal + i;
+        kfRender(true);
+        kfScheduleFallback();
+        kfRestartAuto();
+      });
+      kfDotsWrap.appendChild(dot);
+    }
+  }
+
+  function kfUpdateDots(animateProgress = true) {
+    const realIdx = kfRealIndex(kfCurrentPos);
+    kfDotsWrap.querySelectorAll('.p-dot').forEach((dot, idx) => {
+      const isActive = idx === realIdx;
+      dot.classList.remove('active');
+      const bar = dot.querySelector('.p-dot-progress');
+      if (bar) bar.style.animation = 'none';
+
+      if (isActive) {
+        void dot.offsetWidth;
+        dot.classList.add('active');
+        if (bar) {
+          bar.style.animation = animateProgress ? `dotFill ${KF_AUTO_DELAY}ms linear forwards` : 'none';
+        }
+      }
+    });
+  }
+
+  function kfRender(animate = true) {
+    const cards = kfTrack.querySelectorAll('.feature-card');
+    cards.forEach((card, idx) => card.classList.toggle('is-center', idx === kfCurrentPos));
+    kfUpdateDots(animate);
+
+    kfTrack.style.transition = animate
+      ? `transform ${KF_SLIDE_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`
+      : 'none';
+
+    const target = cards[kfCurrentPos];
+    if (!target) return;
+
+    const translateX = kfStage.clientWidth / 2 - (target.offsetLeft + target.offsetWidth / 2);
+    kfTrack.style.transform = `translateX(${translateX}px)`;
+  }
+
+  function kfFinishTransition() {
+    if (kfFallbackTimer) {
+      clearTimeout(kfFallbackTimer);
+      kfFallbackTimer = null;
+    }
+    kfIsTransitioning = false;
+
+    if (kfCurrentPos >= kfTotal * 2) {
+      kfCurrentPos -= kfTotal;
+      kfRender(false);
+    } else if (kfCurrentPos < kfTotal) {
+      kfCurrentPos += kfTotal;
+      kfRender(false);
+    }
+  }
+
+  function kfScheduleFallback() {
+    if (kfFallbackTimer) clearTimeout(kfFallbackTimer);
+    kfFallbackTimer = setTimeout(kfFinishTransition, KF_SLIDE_DURATION + 120);
+  }
+
+  function kfNext() {
+    if (kfIsTransitioning) return;
+    kfIsTransitioning = true;
+    kfCurrentPos += 1;
+    kfRender(true);
+    kfScheduleFallback();
+  }
+
+  function kfPrev() {
+    if (kfIsTransitioning) return;
+    kfIsTransitioning = true;
+    kfCurrentPos -= 1;
+    kfRender(true);
+    kfScheduleFallback();
+  }
+
+  function kfStopAuto() {
+    if (kfTimer) {
+      clearInterval(kfTimer);
+      kfTimer = null;
+    }
+  }
+
+  function kfStartAuto() {
+    kfStopAuto();
+    kfTimer = setInterval(kfNext, KF_AUTO_DELAY);
+  }
+
+  function kfRestartAuto() {
+    kfStartAuto();
+  }
+
+  kfTrack.addEventListener('transitionend', (e) => {
+    if (e.target === kfTrack && e.propertyName === 'transform') kfFinishTransition();
+  });
+
+  kfNextBtn?.addEventListener('click', () => { kfNext(); kfRestartAuto(); });
+  kfPrevBtn?.addEventListener('click', () => { kfPrev(); kfRestartAuto(); });
+
+  kfStage.addEventListener('mouseenter', kfStopAuto);
+  kfStage.addEventListener('mouseleave', kfStartAuto);
+
+  kfStage.addEventListener('touchstart', (e) => {
+    kfTouchStartX = e.changedTouches[0].screenX;
+    kfStopAuto();
+  }, { passive: true });
+
+  kfStage.addEventListener('touchend', (e) => {
+    const diff = kfTouchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 45) diff > 0 ? kfNext() : kfPrev();
+    kfStartAuto();
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    const modalOpen = document.getElementById('lightboxOverlay')?.classList.contains('open')
+      || document.getElementById('videoModal')?.style.display === 'flex';
+    if (modalOpen) return;
+    if (e.key === 'ArrowRight') { kfNext(); kfRestartAuto(); }
+    if (e.key === 'ArrowLeft') { kfPrev(); kfRestartAuto(); }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    document.hidden ? kfStopAuto() : kfStartAuto();
+  });
+
+  window.addEventListener('resize', () => kfRender(false));
+
+  kfBuildCards();
+  kfBuildDots();
+  kfRender(false);
+  kfStartAuto();
+})();
+// key features section end
 // 4 steps booking step 
 const bookingSteps = [
   {
@@ -695,7 +938,352 @@ renderCards();
 setActiveStep(0, false);
 startAuto();
 // 4 steps booking end
+// AppScreenshot section start
+(() => {
+  const section = document.getElementById('screenshots');
+  const track = document.getElementById('ssTrack');
+  const stage = document.getElementById('ssStage');
+  const dotsWrap = document.getElementById('ssDots');
+  const prevBtn = document.getElementById('ssPrevBtn');
+  const nextBtn = document.getElementById('ssNextBtn');
+  const tabs = document.querySelectorAll('.mode-tab');
 
+  const modal = document.getElementById('ssModal');
+  const modalBackdrop = document.getElementById('ssModalBackdrop');
+  const modalClose = document.getElementById('ssModalClose');
+  const modalPrev = document.getElementById('ssModalPrev');
+  const modalNext = document.getElementById('ssModalNext');
+  const modalImg = document.getElementById('ssModalImg');
+  const modalTitle = document.getElementById('ssModalTitle');
+  const modalCounter = document.getElementById('ssModalCounter');
+
+  if (!section || !track || !stage || !dotsWrap) return;
+
+  // Update local ./img/ filenames or use "ls:<localStorageKey>"
+  const ssData = {
+    mobile: [
+      { src: './img/mobile.png', title: '01. Home', desc: 'Discover top salons near you and exciting offers.' },
+      { src: './img/mobile2.png', title: '02. Select Service', desc: 'Choose your preferred service from a wide range.' },
+      { src: './img/mobile3.png', title: '03. Select Date & Time', desc: 'Pick a convenient date and time.' },
+      { src: './img/mobile4.png', title: '04. Booking Summary', desc: 'Review booking details before confirmation.' },
+      { src: './img/mobile5.png', title: '05. Booking Confirmed', desc: 'Instant booking confirmation and calendar sync.' },
+      { src: './img/mobile6.png', title: '03. Select Date & Time', desc: 'Pick a convenient date and time.' },
+      { src: './img/step3.png', title: '04. Booking Summary', desc: 'Review booking details before confirmation.' },
+    ],
+    dashboard: [
+      { src: './img/dashboard1.webp', title: 'Dashboard Overview', desc: 'Appointments, revenue, and live analytics.' },
+      { src: './img/dashboard1.webp', title: 'Appointments Queue', desc: 'Manage customer bookings and status.' },
+      { src: './img/dashboard3.webp', title: 'Staff & Services', desc: 'Assign stylists, pricing, and working hours.' },
+      { src: './img/dashboard4.webp', title: 'Earnings & Offers', desc: 'Track payouts and promotional coupons.' },
+      { src: './img/dashboard5.webp', title: 'Appointments Queue', desc: 'Manage customer bookings and status.' },
+      { src: './img/dashboard6.webp', title: 'Staff & Services', desc: 'Assign stylists, pricing, and working hours.' }
+    ]
+  };
+
+  const AUTO_DELAY = 2600;
+  const SLIDE_MS = 650;
+
+  let currentMode = 'mobile';
+  let currentPos = 0;
+  let modalIndex = 0;
+  let isTransitioning = false;
+  let fallbackTimer = null;
+  let autoTimer = null;
+  let isModalOpen = false;
+  let lastTriggerEl = null;
+
+  let touchStartX = 0;
+  let touchMoved = false;
+  let modalTouchStartX = 0;
+
+  const getList = () => ssData[currentMode];
+  const realIndex = (pos) => {
+    const len = getList().length;
+    return ((pos % len) + len) % len;
+  };
+
+  function resolveImageSrc(src) {
+    if (!src) return '';
+    if (src.startsWith('ls:')) {
+      return localStorage.getItem(src.slice(3)) || '';
+    }
+    return src;
+  }
+
+  function buildTrack() {
+    const list = getList();
+    const tripled = [...list, ...list, ...list];
+    track.innerHTML = '';
+
+    tripled.forEach((item, idx) => {
+      const realIdx = idx % list.length;
+      const resolvedSrc = resolveImageSrc(item.src);
+
+      const slide = document.createElement('div');
+      slide.className = 'ss-slide';
+
+      const mediaBox = document.createElement('div');
+      mediaBox.className = 'ss-media-box';
+
+      if (resolvedSrc) {
+        const img = document.createElement('img');
+        img.src = resolvedSrc;
+        img.alt = item.title;
+        img.loading = 'eager';
+        img.addEventListener('error', () => {
+          mediaBox.innerHTML = `
+            <div class="ss-img-fallback">
+              <i class="fa-regular fa-image"></i>
+              <span>${item.title}</span>
+            </div>
+          `;
+        });
+        mediaBox.appendChild(img);
+      } else {
+        mediaBox.innerHTML = `
+          <div class="ss-img-fallback">
+            <i class="fa-regular fa-image"></i>
+            <span>${item.title}</span>
+          </div>
+        `;
+      }
+
+      const caption = document.createElement('div');
+      caption.className = 'ss-caption';
+      caption.innerHTML = `<strong>${item.title}</strong><span>${item.desc}</span>`;
+
+      slide.appendChild(mediaBox);
+      slide.appendChild(caption);
+
+      slide.addEventListener('click', (e) => {
+        if (touchMoved) return;
+        openModal(realIdx, e.currentTarget);
+      });
+
+      track.appendChild(slide);
+    });
+
+    dotsWrap.innerHTML = '';
+    list.forEach((item, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'ss-dot';
+      dot.setAttribute('aria-label', item.title);
+      dot.addEventListener('click', () => {
+        currentPos = list.length + i;
+        renderTrack(true);
+        restartAuto();
+      });
+      dotsWrap.appendChild(dot);
+    });
+  }
+
+  function renderTrack(animate = true) {
+    const list = getList();
+    const slides = track.querySelectorAll('.ss-slide');
+    const target = slides[currentPos];
+    if (!target) return;
+
+    slides.forEach((s, i) => s.classList.toggle('is-focus', i === currentPos));
+
+    track.style.transition = animate
+      ? `transform ${SLIDE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
+      : 'none';
+
+    const offset = stage.clientWidth / 2 - (target.offsetLeft + target.offsetWidth / 2);
+    track.style.transform = `translateX(${offset}px)`;
+
+    const active = realIndex(currentPos);
+    dotsWrap.querySelectorAll('.ss-dot').forEach((d, idx) => {
+      d.classList.toggle('active', idx === active);
+    });
+  }
+
+  function finishSlide() {
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    isTransitioning = false;
+    const len = getList().length;
+
+    if (currentPos >= len * 2) {
+      currentPos -= len;
+      renderTrack(false);
+    } else if (currentPos < len) {
+      currentPos += len;
+      renderTrack(false);
+    }
+  }
+
+  function slideNext() {
+    if (isTransitioning || isModalOpen) return;
+    isTransitioning = true;
+    currentPos += 1;
+    renderTrack(true);
+    fallbackTimer = setTimeout(finishSlide, SLIDE_MS + 120);
+  }
+
+  function slidePrev() {
+    if (isTransitioning || isModalOpen) return;
+    isTransitioning = true;
+    currentPos -= 1;
+    renderTrack(true);
+    fallbackTimer = setTimeout(finishSlide, SLIDE_MS + 120);
+  }
+
+  function startAuto() {
+    stopAuto();
+    if (isModalOpen || document.hidden) return;
+    autoTimer = setInterval(slideNext, AUTO_DELAY);
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  function restartAuto() {
+    startAuto();
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+    section.dataset.mode = mode;
+    tabs.forEach((t) => {
+      const isMatch = t.dataset.mode === mode;
+      t.classList.toggle('active', isMatch);
+      t.setAttribute('aria-selected', String(isMatch));
+    });
+    currentPos = getList().length;
+    isTransitioning = false;
+    buildTrack();
+    renderTrack(false);
+    restartAuto();
+  }
+
+  function preloadNeighbors(index) {
+    const list = getList();
+    if (!list.length) return;
+    const prevIdx = (index - 1 + list.length) % list.length;
+    const nextIdx = (index + 1) % list.length;
+    [prevIdx, nextIdx].forEach((i) => {
+      const src = resolveImageSrc(list[i].src);
+      if (src) {
+        const pre = new Image();
+        pre.src = src;
+      }
+    });
+  }
+
+  function renderModal() {
+    const list = getList();
+    const item = list[modalIndex];
+    const src = resolveImageSrc(item.src);
+    modalImg.src = src;
+    modalImg.alt = item.title;
+    modalTitle.textContent = `${item.title} — ${item.desc}`;
+    modalCounter.textContent = `${modalIndex + 1} / ${list.length}`;
+    preloadNeighbors(modalIndex);
+  }
+
+  function openModal(index, triggerEl = null) {
+    lastTriggerEl = triggerEl;
+    modalIndex = index;
+    isModalOpen = true;
+    stopAuto();
+    document.body.classList.add('ss-modal-open');
+    renderModal();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    modalClose?.focus();
+  }
+
+  function closeModal() {
+    isModalOpen = false;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('ss-modal-open');
+    currentPos = getList().length + modalIndex;
+    renderTrack(false);
+    lastTriggerEl?.focus?.();
+    startAuto();
+  }
+
+  tabs.forEach((tab) => tab.addEventListener('click', () => switchMode(tab.dataset.mode)));
+  nextBtn?.addEventListener('click', () => { slideNext(); restartAuto(); });
+  prevBtn?.addEventListener('click', () => { slidePrev(); restartAuto(); });
+
+  track.addEventListener('transitionend', (e) => {
+    if (e.target === track && e.propertyName === 'transform') finishSlide();
+  });
+
+  stage.addEventListener('mouseenter', stopAuto);
+  stage.addEventListener('mouseleave', () => { if (!isModalOpen) startAuto(); });
+
+  stage.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchMoved = false;
+    stopAuto();
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (Math.abs(e.changedTouches[0].screenX - touchStartX) > 10) {
+      touchMoved = true;
+    }
+  }, { passive: true });
+
+  stage.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 45) {
+      diff > 0 ? slideNext() : slidePrev();
+    }
+    setTimeout(() => { touchMoved = false; }, 60);
+    if (!isModalOpen) startAuto();
+  }, { passive: true });
+
+  modalClose?.addEventListener('click', closeModal);
+  modalBackdrop?.addEventListener('click', closeModal);
+  modalPrev?.addEventListener('click', () => {
+    const len = getList().length;
+    modalIndex = (modalIndex - 1 + len) % len;
+    renderModal();
+  });
+  modalNext?.addEventListener('click', () => {
+    const len = getList().length;
+    modalIndex = (modalIndex + 1) % len;
+    renderModal();
+  });
+
+  modal?.addEventListener('touchstart', (e) => {
+    modalTouchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  modal?.addEventListener('touchend', (e) => {
+    const diff = modalTouchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 50) {
+      diff > 0 ? modalNext?.click() : modalPrev?.click();
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (!isModalOpen) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowLeft') modalPrev?.click();
+    if (e.key === 'ArrowRight') modalNext?.click();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    document.hidden ? stopAuto() : (!isModalOpen && startAuto());
+  });
+
+  window.addEventListener('resize', () => renderTrack(false));
+
+  switchMode('mobile');
+})();
+// AppScreenshort section end
 // Coupon Code Copy-to-Clipboard Logic
 document.querySelectorAll(".coupon-copy-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -796,248 +1384,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 //key features
-// key features sections
-(() => {
-  const kfTrack = document.getElementById('carouselTrack');
-  const kfStage = document.getElementById('carouselStage');
-  const kfDotsWrap = document.getElementById('paginationDots');
-  const kfPrevBtn = document.getElementById('prevBtn');
-  const kfNextBtn = document.getElementById('nextBtn');
 
-  if (!kfTrack || !kfStage || !kfDotsWrap) return;
-
-  const kfFeatures = [
-  {
-    icon: 'fa-solid fa-users-gear',
-    title: 'Dual User Platform',
-    desc: 'Customers and barbers can access the same platform with separate dashboards.'
-  },
-  {
-    icon: 'fa-solid fa-mobile-screen-button',
-    title: 'Quick OTP Login',
-    desc: 'Secure login using your mobile number and one-time password.'
-  },
-  {
-    icon: 'fa-solid fa-location-dot',
-    title: 'Nearby Salons',
-    desc: 'Find nearby salons with location, rating, and directions.'
-  },
-  {
-    icon: 'fa-solid fa-scissors',
-    title: 'Choose Barber & Services',
-    desc: 'Choose your favorite barber, explore salon services, and view pricing in one place.'
-  },
-  {
-    icon: 'fa-solid fa-calendar-check',
-    title: 'Flexible Time Slots',
-    desc: 'Choose your preferred date and time slot based on real-time barber availability.'
-  },
-  {
-    icon: 'fa-solid fa-bell',
-    title: 'Booking Notifications',
-    desc: 'Receive instant notifications for bookings, reminders, cancellations, and any updates.'
-  },
-  {
-    icon: 'fa-solid fa-star-half-stroke',
-    title: 'Reviews & Feedback',
-    desc: 'View your booking history and rate your salon experience with reviews and feedback.'
-  },
-  {
-    icon: 'fa-solid fa-tags',
-    title: 'Exclusive Offers',
-    desc: 'Enjoy exciting discounts, cashback offers, and special deals on salon bookings.'
-  },
-  {
-    icon: 'fa-solid fa-headset',
-    title: '24x7 Support',
-    desc: 'Our support team is available 24x7 to assist customers and barbers with any technical issues.'
-  }
-];
-
-  const kfTotal = kfFeatures.length;
-  const KF_AUTO_DELAY = 2600;
-  const KF_SLIDE_DURATION = 650;
-
-  let kfCurrentPos = kfTotal + 2;
-  let kfIsTransitioning = false;
-  let kfTimer = null;
-  let kfFallbackTimer = null;
-  let kfTouchStartX = 0;
-
-  const kfRealIndex = (pos) => ((pos % kfTotal) + kfTotal) % kfTotal;
-
-  function kfBuildCards() {
-    kfTrack.innerHTML = '';
-    const loopList = [...kfFeatures, ...kfFeatures, ...kfFeatures];
-
-    loopList.forEach((item, idx) => {
-      const card = document.createElement('div');
-      card.className = 'feature-card';
-      card.dataset.pos = idx;
-      card.innerHTML = `
-        <div class="icon-bubble"><i class="${item.icon}"></i></div>
-        <h3>${item.title}</h3>
-        <div class="card-bar"></div>
-        <p>${item.desc}</p>
-      `;
-      card.addEventListener('click', () => {
-        if (kfIsTransitioning || idx === kfCurrentPos) return;
-        kfIsTransitioning = true;
-        kfCurrentPos = idx;
-        kfRender(true);
-        kfScheduleFallback();
-        kfRestartAuto();
-      });
-      kfTrack.appendChild(card);
-    });
-  }
-
-  function kfBuildDots() {
-    kfDotsWrap.innerHTML = '';
-    for (let i = 0; i < kfTotal; i++) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'p-dot';
-      dot.setAttribute('aria-label', `Feature ${i + 1}`);
-      dot.innerHTML = '<span class="p-dot-progress"></span>';
-      dot.addEventListener('click', () => {
-        if (kfIsTransitioning) return;
-        kfIsTransitioning = true;
-        kfCurrentPos = kfTotal + i;
-        kfRender(true);
-        kfScheduleFallback();
-        kfRestartAuto();
-      });
-      kfDotsWrap.appendChild(dot);
-    }
-  }
-
-  function kfUpdateDots(animateProgress = true) {
-    const realIdx = kfRealIndex(kfCurrentPos);
-    kfDotsWrap.querySelectorAll('.p-dot').forEach((dot, idx) => {
-      const isActive = idx === realIdx;
-      dot.classList.remove('active');
-      const bar = dot.querySelector('.p-dot-progress');
-      if (bar) bar.style.animation = 'none';
-
-      if (isActive) {
-        void dot.offsetWidth;
-        dot.classList.add('active');
-        if (bar) {
-          bar.style.animation = animateProgress ? `dotFill ${KF_AUTO_DELAY}ms linear forwards` : 'none';
-        }
-      }
-    });
-  }
-
-  function kfRender(animate = true) {
-    const cards = kfTrack.querySelectorAll('.feature-card');
-    cards.forEach((card, idx) => card.classList.toggle('is-center', idx === kfCurrentPos));
-    kfUpdateDots(animate);
-
-    kfTrack.style.transition = animate
-      ? `transform ${KF_SLIDE_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`
-      : 'none';
-
-    const target = cards[kfCurrentPos];
-    if (!target) return;
-
-    const translateX = kfStage.clientWidth / 2 - (target.offsetLeft + target.offsetWidth / 2);
-    kfTrack.style.transform = `translateX(${translateX}px)`;
-  }
-
-  function kfFinishTransition() {
-    if (kfFallbackTimer) {
-      clearTimeout(kfFallbackTimer);
-      kfFallbackTimer = null;
-    }
-    kfIsTransitioning = false;
-
-    if (kfCurrentPos >= kfTotal * 2) {
-      kfCurrentPos -= kfTotal;
-      kfRender(false);
-    } else if (kfCurrentPos < kfTotal) {
-      kfCurrentPos += kfTotal;
-      kfRender(false);
-    }
-  }
-
-  function kfScheduleFallback() {
-    if (kfFallbackTimer) clearTimeout(kfFallbackTimer);
-    kfFallbackTimer = setTimeout(kfFinishTransition, KF_SLIDE_DURATION + 120);
-  }
-
-  function kfNext() {
-    if (kfIsTransitioning) return;
-    kfIsTransitioning = true;
-    kfCurrentPos += 1;
-    kfRender(true);
-    kfScheduleFallback();
-  }
-
-  function kfPrev() {
-    if (kfIsTransitioning) return;
-    kfIsTransitioning = true;
-    kfCurrentPos -= 1;
-    kfRender(true);
-    kfScheduleFallback();
-  }
-
-  function kfStopAuto() {
-    if (kfTimer) {
-      clearInterval(kfTimer);
-      kfTimer = null;
-    }
-  }
-
-  function kfStartAuto() {
-    kfStopAuto();
-    kfTimer = setInterval(kfNext, KF_AUTO_DELAY);
-  }
-
-  function kfRestartAuto() {
-    kfStartAuto();
-  }
-
-  kfTrack.addEventListener('transitionend', (e) => {
-    if (e.target === kfTrack && e.propertyName === 'transform') kfFinishTransition();
-  });
-
-  kfNextBtn?.addEventListener('click', () => { kfNext(); kfRestartAuto(); });
-  kfPrevBtn?.addEventListener('click', () => { kfPrev(); kfRestartAuto(); });
-
-  kfStage.addEventListener('mouseenter', kfStopAuto);
-  kfStage.addEventListener('mouseleave', kfStartAuto);
-
-  kfStage.addEventListener('touchstart', (e) => {
-    kfTouchStartX = e.changedTouches[0].screenX;
-    kfStopAuto();
-  }, { passive: true });
-
-  kfStage.addEventListener('touchend', (e) => {
-    const diff = kfTouchStartX - e.changedTouches[0].screenX;
-    if (Math.abs(diff) > 45) diff > 0 ? kfNext() : kfPrev();
-    kfStartAuto();
-  }, { passive: true });
-
-  document.addEventListener('keydown', (e) => {
-    const modalOpen = document.getElementById('lightboxOverlay')?.classList.contains('open')
-      || document.getElementById('videoModal')?.style.display === 'flex';
-    if (modalOpen) return;
-    if (e.key === 'ArrowRight') { kfNext(); kfRestartAuto(); }
-    if (e.key === 'ArrowLeft') { kfPrev(); kfRestartAuto(); }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    document.hidden ? kfStopAuto() : kfStartAuto();
-  });
-
-  window.addEventListener('resize', () => kfRender(false));
-
-  kfBuildCards();
-  kfBuildDots();
-  kfRender(false);
-  kfStartAuto();
-})();
 // ending point
 });
